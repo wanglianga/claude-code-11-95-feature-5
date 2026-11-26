@@ -54,6 +54,41 @@ public class Appointment {
     @Version
     private Long version;
 
+    // ---------------- 计费与押金 ----------------
+    @Enumerated(EnumType.STRING)
+    @Column(name = "deposit_status", nullable = false)
+    private Types.DepositStatus depositStatus = Types.DepositStatus.NONE;
+    @Column(name = "deposit_amount", nullable = false)
+    private BigDecimal depositAmount = BigDecimal.ZERO;
+    @Column(name = "deposit_applied_amount", nullable = false)
+    private BigDecimal depositAppliedAmount = BigDecimal.ZERO;
+    @Column(name = "deposit_refunded_amount", nullable = false)
+    private BigDecimal depositRefundedAmount = BigDecimal.ZERO;
+    @Column(name = "deposit_retained_amount", nullable = false)
+    private BigDecimal depositRetainedAmount = BigDecimal.ZERO;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "cancel_liability", nullable = false)
+    private Types.CancelLiability cancelLiability = Types.CancelLiability.NONE;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "cancel_reason")
+    private Types.CancelReason cancelReason;
+    @Column(name = "cancelled_at")
+    private LocalDateTime cancelledAt;
+    @Column(name = "no_show", nullable = false)
+    private boolean noShow = false;
+    @Column(name = "berth_completed", nullable = false)
+    private boolean berthCompleted = false;
+    @Column(name = "berth_completed_at")
+    private LocalDateTime berthCompletedAt;
+    @Column(name = "resource_released", nullable = false)
+    private boolean resourceReleased = false;
+    @Column(name = "resource_released_at")
+    private LocalDateTime resourceReleasedAt;
+    @Column(name = "rate_card_id")
+    private Long rateCardId;
+    @Column(name = "confirmed_at")
+    private LocalDateTime confirmedAt;
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getAppointmentNo() { return appointmentNo; }
@@ -94,4 +129,34 @@ public class Appointment {
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public Long getVersion() { return version; }
     public void setVersion(Long version) { this.version = version; }
+    public Types.DepositStatus getDepositStatus() { return depositStatus; }
+    public void setDepositStatus(Types.DepositStatus depositStatus) { this.depositStatus = depositStatus; }
+    public BigDecimal getDepositAmount() { return depositAmount; }
+    public void setDepositAmount(BigDecimal depositAmount) { this.depositAmount = depositAmount; }
+    public BigDecimal getDepositAppliedAmount() { return depositAppliedAmount; }
+    public void setDepositAppliedAmount(BigDecimal depositAppliedAmount) { this.depositAppliedAmount = depositAppliedAmount; }
+    public BigDecimal getDepositRefundedAmount() { return depositRefundedAmount; }
+    public void setDepositRefundedAmount(BigDecimal depositRefundedAmount) { this.depositRefundedAmount = depositRefundedAmount; }
+    public BigDecimal getDepositRetainedAmount() { return depositRetainedAmount; }
+    public void setDepositRetainedAmount(BigDecimal depositRetainedAmount) { this.depositRetainedAmount = depositRetainedAmount; }
+    public Types.CancelLiability getCancelLiability() { return cancelLiability; }
+    public void setCancelLiability(Types.CancelLiability cancelLiability) { this.cancelLiability = cancelLiability; }
+    public Types.CancelReason getCancelReason() { return cancelReason; }
+    public void setCancelReason(Types.CancelReason cancelReason) { this.cancelReason = cancelReason; }
+    public LocalDateTime getCancelledAt() { return cancelledAt; }
+    public void setCancelledAt(LocalDateTime cancelledAt) { this.cancelledAt = cancelledAt; }
+    public boolean isNoShow() { return noShow; }
+    public void setNoShow(boolean noShow) { this.noShow = noShow; }
+    public boolean isBerthCompleted() { return berthCompleted; }
+    public void setBerthCompleted(boolean berthCompleted) { this.berthCompleted = berthCompleted; }
+    public LocalDateTime getBerthCompletedAt() { return berthCompletedAt; }
+    public void setBerthCompletedAt(LocalDateTime berthCompletedAt) { this.berthCompletedAt = berthCompletedAt; }
+    public boolean isResourceReleased() { return resourceReleased; }
+    public void setResourceReleased(boolean resourceReleased) { this.resourceReleased = resourceReleased; }
+    public LocalDateTime getResourceReleasedAt() { return resourceReleasedAt; }
+    public void setResourceReleasedAt(LocalDateTime resourceReleasedAt) { this.resourceReleasedAt = resourceReleasedAt; }
+    public Long getRateCardId() { return rateCardId; }
+    public void setRateCardId(Long rateCardId) { this.rateCardId = rateCardId; }
+    public LocalDateTime getConfirmedAt() { return confirmedAt; }
+    public void setConfirmedAt(LocalDateTime confirmedAt) { this.confirmedAt = confirmedAt; }
 }

@@ -27,13 +27,16 @@ public class ScheduleService {
     private final PortResourceRepository portRepo;
     private final VoyageRepository voyageRepo;
     private final NotificationRepository notificationRepo;
+    private final BillingService billingService;
 
     public ScheduleService(AppointmentRepository appointmentRepo, PortResourceRepository portRepo,
-                           VoyageRepository voyageRepo, NotificationRepository notificationRepo) {
+                           VoyageRepository voyageRepo, NotificationRepository notificationRepo,
+                           BillingService billingService) {
         this.appointmentRepo = appointmentRepo;
         this.portRepo = portRepo;
         this.voyageRepo = voyageRepo;
         this.notificationRepo = notificationRepo;
+        this.billingService = billingService;
     }
 
     /** 预约登记：校验冷库容量（同一时段在港卸货总量不得超过冷库容量） */
@@ -66,6 +69,12 @@ public class ScheduleService {
             throw BizException.conflict("APPOINTMENT_EXISTS",
                     "航次已有进行中的预约 " + active.get(0).getAppointmentNo());
         }
+        // 全面结算：存在船东责任未结清的爽约/临近取消时，不得再占新时段
+        var eligibility = billingService.eligibility(voyageNo);
+        if (!eligibility.eligible()) {
+            throw BizException.conflict("BILLING_NOT_ELIGIBLE",
+                    "暂不具备下一预约资格：" + String.join("；", eligibility.blockingReasons()));
+        }
 
         LocalDate serviceDate = (requestedStart != null ? requestedStart : plannedArrival).toLocalDate();
         LocalDateTime start = requestedStart != null ? requestedStart : plannedArrival;
@@ -84,7 +93,10 @@ public class ScheduleService {
         a.setCleanupMin(port.getCleanupMin());
         a.setLatestFinish(latestFinish);
         a.setExpectedUnloadKg(expectedUnloadKg != null ? expectedUnloadKg : BigDecimal.ZERO);
-        return appointmentRepo.save(a);
+        a = appointmentRepo.save(a);
+        // 预约登记即占位并确认时段意向：每个确认时段预收押金（同一预约只收一次）
+        billingService.ensureDeposit(a);
+        return a;
     }
 
     /** 计算并公布排队：固定模式按申请时段，滚动模式按（实际/计划）到港先后 */
@@ -111,13 +123,30 @@ public class ScheduleService {
         return appointmentRepo.findByAppointmentNo(appointmentNo).orElseThrow();
     }
 
-    /** 卸货完成，释放卸货线 */
+    /** 卸货完成，释放卸货线（资源释放是退款前置条件；靠泊费与押金结算由计费接口在其后显式触发） */
     @Transactional
     public Appointment finish(String appointmentNo) {
         Appointment a = appointmentRepo.findByAppointmentNo(appointmentNo)
                 .orElseThrow(() -> BizException.notFound("预约不存在: " + appointmentNo));
+        if (a.getStatus() == Types.ApptStatus.CANCELLED) {
+            throw BizException.conflict("APPOINTMENT_CANCELLED", "预约已取消，不得完成");
+        }
         a.setStatus(Types.ApptStatus.DONE);
+        a.setResourceReleased(true);
+        a.setResourceReleasedAt(LocalDateTime.now());
         return appointmentRepo.save(a);
+    }
+
+    /** 取消预约：登记责任（船东/港方/爽约）并通知；押金处理见 BillingService */
+    @Transactional
+    public BillingService.DepositView cancel(String appointmentNo, Types.CancelReason reason,
+                                             LocalDateTime atTime, String note) {
+        Appointment a = appointmentRepo.findByAppointmentNo(appointmentNo)
+                .orElseThrow(() -> BizException.notFound("预约不存在: " + appointmentNo));
+        if (a.getStatus() == Types.ApptStatus.DONE) {
+            throw BizException.conflict("APPOINTMENT_DONE", "预约已完成，不能取消");
+        }
+        return billingService.cancel(appointmentNo, reason, atTime, note, "DISPATCHER");
     }
 
     // ---------------- 调度核心 ----------------
@@ -172,6 +201,10 @@ public class ScheduleService {
                 a.setStatus(Types.ApptStatus.SCHEDULED);
             }
             appointmentRepo.save(a);
+            // 时段已确认：每个确认时段收押金（同一预约只收一次）
+            if (a.getSlotStart() != null) {
+                billingService.ensureDeposit(a);
+            }
             notifyIfChanged(a, oldStarts.get(a.getId()), oldSeqs.get(a.getId()),
                     lateToTail.contains(a));
         }

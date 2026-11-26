@@ -41,8 +41,26 @@ public class WorkbenchService {
             case "DISPATCHER" -> dispatcherTasks();
             case "ENFORCEMENT" -> enforcementTasks();
             case "UNLOADER" -> unloaderTasks();
+            case "FINANCE" -> financeTasks();
             default -> new ArrayList<>();
         };
+    }
+
+    /** 财务：待释放（资源未确认释放不能退款）、待出账/待收款的取消与爽约 */
+    private List<TaskItem> financeTasks() {
+        List<TaskItem> tasks = new ArrayList<>();
+        for (Appointment a : appointmentRepo.findAll()) {
+            if (a.getCancelLiability() == Types.CancelLiability.OWNER
+                    && a.getDepositStatus() != Types.DepositStatus.SETTLED) {
+                String next = a.isResourceReleased()
+                        ? "资源已释放：等待终账统一结算押金（扣违约金后退回余额）"
+                        : "待调度确认资源释放后才能退款（POST /api/appointments/"
+                                + a.getAppointmentNo() + "/release）";
+                tasks.add(new TaskItem("结算", a.getAppointmentNo() + "（责任 " + a.getCancelLiability()
+                        + "，原因 " + a.getCancelReason() + "）", "爽约/临近取消的责任与押金", next));
+            }
+        }
+        return tasks;
     }
 
     /** 船主：自己航次的当前状态与下一步（离港/返港/关注排队/等待结案） */

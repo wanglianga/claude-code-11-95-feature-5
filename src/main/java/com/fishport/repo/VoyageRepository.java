@@ -30,4 +30,6 @@ public interface VoyageRepository extends JpaRepository<Voyage, Long> {
     Optional<Voyage> lockOpenByVesselId(@Param("vesselId") Long vesselId);
 
     List<Voyage> findByState(Types.VoyageState state);
+
+    List<Voyage> findByVesselId(Long vesselId);
 }

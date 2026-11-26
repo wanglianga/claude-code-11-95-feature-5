@@ -21,9 +21,13 @@ public class OpenApiConfig {
                                 航次状态机（离港-返港-分物种卸货-复称-结案）、额度账（批复保留、签收扣减并释放未捕部分）、
                                 卸港预约双模式（固定时段 / 滚动叫号）、幂等到港与地磅票据、争议阻断结案、
                                 模拟船舶终端 / 港口地磅 / 监管回执。
+                                计费结算：费率版本化（靠泊/过磅批次/冷藏按 24 小时段）、确认时段押金、
+                                取消责任（港方闭港不罚并退押金 / 船东未提前 2 小时爽约扣违约金）、
+                                可追溯账单（只追加账项、差错更正只追加冲销、外部回执幂等、资源未释放不退款），
+                                航次总账与分段追加两种结算方式最终应收退款一致。
                                 测试账号：owner/owner123(船主)、dispatcher/dispatcher123(调度员)、
                                 officer/officer123(执法)、unloader/unloader123(卸货员)、
-                                service/service123(客服)、admin/admin123(管理部门)。
+                                service/service123(客服)、finance/finance123(财务)、admin/admin123(管理部门)。
                                 """))
                 .addSecurityItem(new SecurityRequirement().addList("basicAuth"))
                 .components(new io.swagger.v3.oas.models.Components().addSecuritySchemes("basicAuth",

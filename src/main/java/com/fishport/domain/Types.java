@@ -32,8 +32,30 @@ public final class Types {
 
     public enum DisputeStatus { OPEN, RESOLVED }
 
-    /** 通知类型：排定 / 改期 / 队列变化 / 叫号 */
-    public enum NotificationType { SCHEDULED, RESCHEDULED, QUEUE_CHANGED, CALLED }
+    /** 通知类型：排定 / 改期 / 队列变化 / 叫号 / 取消 / 结算 */
+    public enum NotificationType { SCHEDULED, RESCHEDULED, QUEUE_CHANGED, CALLED, CANCELLED, BILL_ISSUED }
+
+    /** 押金状态：无 / 已收 / 部分结清（尚需退款或抵扣）/ 已结清 */
+    public enum DepositStatus { NONE, HELD, PARTIAL, SETTLED }
+
+    /** 取消责任方：无 / 船东 / 港方（闭港或港方取消） */
+    public enum CancelLiability { NONE, OWNER, PORT }
+
+    /** 取消原因：船东取消 / 港方闭港 / 未到港爽约 */
+    public enum CancelReason { OWNER_CANCEL, PORT_CLOSURE, NO_SHOW }
+
+    /** 计费账项类型：靠泊 / 过磅批次 / 冷藏 / 爽约费 / 押金收取 / 押金退款 / 差错更正冲销 */
+    public enum BillingEntryType {
+        BERTH, WEIGH_BATCH, COLD_STORAGE, NO_SHOW_FEE, DEPOSIT_HELD, DEPOSIT_REFUND, REVERSAL
+    }
+
+    /** 结算方式：航次全部服务结束后一张总账 / 服务分段先出已确定明细再追加 */
+    public enum BillMode { FINAL, INCREMENTAL }
+
+    public enum BillStatus { PROVISIONAL, FINAL }
+
+    /** 财务回执：收款 / 退款 */
+    public enum ReceiptKind { PAY, REFUND }
 
     public enum ReceiptStatus { REPORTED, ACKED }
 

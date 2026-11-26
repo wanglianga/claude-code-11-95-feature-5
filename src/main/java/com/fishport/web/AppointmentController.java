@@ -3,6 +3,7 @@ package com.fishport.web;
 import com.fishport.domain.Appointment;
 import com.fishport.domain.Notification;
 import com.fishport.domain.Types;
+import com.fishport.service.BillingService;
 import com.fishport.service.ScheduleService;
 import com.fishport.web.dto.Requests;
 import io.swagger.v3.oas.annotations.Operation;
@@ -46,10 +47,18 @@ public class AppointmentController {
         return scheduleService.checkin(appointmentNo, req.actualArrival());
     }
 
-    @Operation(summary = "卸货完成，释放卸货线")
+    @Operation(summary = "卸货完成，释放卸货线", description = "资源释放是退款前置条件；靠泊费/押金结算由计费接口在其后触发")
     @PostMapping("/appointments/{appointmentNo}/finish")
     public Appointment finish(@PathVariable String appointmentNo) {
         return scheduleService.finish(appointmentNo);
+    }
+
+    @Operation(summary = "取消预约并登记责任", description = "OWNER_CANCEL 按提前量判定；PORT_CLOSURE 港方闭港不罚；NO_SHOW 爽约")
+    @PostMapping("/appointments/{appointmentNo}/cancel")
+    public BillingService.DepositView cancel(@PathVariable String appointmentNo,
+                                             @Valid @RequestBody Requests.CancelAppointmentRequest req) {
+        return scheduleService.cancel(appointmentNo, Types.CancelReason.valueOf(req.reason()),
+                req.at(), req.note());
     }
 
     @Operation(summary = "港口当日排队")

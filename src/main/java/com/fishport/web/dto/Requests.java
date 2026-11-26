@@ -71,4 +71,38 @@ public final class Requests {
     /** 模拟船舶终端事件 */
     public record TerminalEventRequest(@NotBlank String voyageNo, @NotBlank String eventType, String eventId) {
     }
+
+    /** 完成靠泊：每个已完成靠泊计费一次 */
+    public record BerthCompleteRequest(String at) {
+    }
+
+    /** 实际过磅批次：每个批次计费一次 */
+    public record WeighBatchRequest(@NotBlank String batchNo, @NotNull BigDecimal weightKg,
+                                    String ticketNo, LocalDateTime weighedAt) {
+    }
+
+    /** 冷藏入库 */
+    public record ColdInRequest(@NotNull BigDecimal weightKg, LocalDateTime inAt) {
+    }
+
+    /** 冷藏出库：按 24 小时段向上取整计费 */
+    public record ColdOutRequest(LocalDateTime outAt) {
+    }
+
+    /** 取消预约：OWNER_CANCEL（按提前量判定责任）/ PORT_CLOSURE（港方闭港不罚）/ NO_SHOW（爽约） */
+    public record CancelAppointmentRequest(@NotBlank String reason, LocalDateTime at, String note) {
+    }
+
+    /** 出账/重发：FINAL 航次最终总账 / INCREMENTAL 分段出账 */
+    public record IssueBillRequest(@NotBlank String mode, String note) {
+    }
+
+    /** 差错更正：只追加冲销项 */
+    public record CorrectEntryRequest(@NotNull BigDecimal correctedAmount, String reason) {
+    }
+
+    /** 外部支付/退款回执：receiptNo 幂等 */
+    public record BillingReceiptRequest(@NotBlank String receiptNo, @NotBlank String voyageNo,
+                                        @NotBlank String kind, @NotNull BigDecimal amount, String note) {
+    }
 }

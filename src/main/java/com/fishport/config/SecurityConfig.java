@@ -35,8 +35,9 @@ public class SecurityConfig {
                 User.withUsername("officer").password(encoder.encode("officer123")).roles("ENFORCEMENT").build(),
                 User.withUsername("unloader").password(encoder.encode("unloader123")).roles("UNLOADER").build(),
                 User.withUsername("service").password(encoder.encode("service123")).roles("SERVICE").build(),
+                User.withUsername("finance").password(encoder.encode("finance123")).roles("FINANCE").build(),
                 User.withUsername("admin").password(encoder.encode("admin123")).roles("ADMIN", "OWNER",
-                        "DISPATCHER", "ENFORCEMENT", "UNLOADER").build());
+                        "DISPATCHER", "ENFORCEMENT", "UNLOADER", "FINANCE").build());
     }
 
     @Bean
@@ -55,8 +56,14 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/unload-records/**").hasAnyRole("UNLOADER", "ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/weigh-tickets").hasAnyRole("UNLOADER", "ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/appointments", "/api/appointments/compute",
-                                "/api/appointments/*/checkin", "/api/appointments/*/finish")
-                        .hasAnyRole("DISPATCHER", "ADMIN")
+                                "/api/appointments/*/checkin", "/api/appointments/*/finish",
+                                "/api/appointments/*/cancel", "/api/appointments/*/berth-complete",
+                                "/api/appointments/*/release")
+                        .hasAnyRole("DISPATCHER", "FINANCE", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/appointments/*/weigh-batches",
+                                "/api/appointments/*/cold-storage/in", "/api/cold-storage/*/out")
+                        .hasAnyRole("UNLOADER", "FINANCE", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/billing/**").hasAnyRole("FINANCE", "ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/disputes/*/resolve").hasAnyRole("ENFORCEMENT", "ADMIN")
                         // 其余查询与备注/争议登记登录即可
                         .anyRequest().authenticated())
